@@ -126,4 +126,17 @@ namespace SecUtility
 
 	template <typename T>
 	inline constexpr bool is_std_array_v = is_std_array<T>::value;
+
+	// same as std::is_same but variadic. currently, it requires at least two args since we can't decide how
+	// should it behave for nullary and unary cases
+	template <typename...>
+	struct is_all_the_same;
+
+	template <typename T, typename U, typename... Vs>
+	struct is_all_the_same<T, U, Vs...> : std::bool_constant<std::is_same_v<T, U> && (std::is_same_v<T, Vs> && ...)> {};
+
+	// same as std::is_same_v but variadic. currently, it requires at least two args since we can't decide how
+	// should it behave for nullary and unary cases
+	template <typename... Ts>
+	inline constexpr bool IsAllTheSame = is_all_the_same<Ts...>::value;
 }
