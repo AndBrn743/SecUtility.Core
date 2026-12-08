@@ -3,7 +3,7 @@
 //
 
 
-#include <SecUtility/Misc/SwapArgs.hpp>
+#include <SecUtility/Functional/SwapArgs.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <functional>
 #include <memory>

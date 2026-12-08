@@ -3,8 +3,8 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include <SecUtility/Misc/PartialApplication.hpp>
-#include <SecUtility/Misc/Ctor.hpp>
+#include <SecUtility/Functional/PartialApplication.hpp>
+#include <SecUtility/Functional/Ctor.hpp>
 
 #include <functional>
 #include <memory>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Andy Brown
 
-#include <SecUtility/Misc/PartialApplication.hpp>
+#include <SecUtility/Functional/PartialApplication.hpp>
 
 #include <memory>
 

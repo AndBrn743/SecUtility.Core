@@ -8,7 +8,7 @@
 #include <SecUtility/Math/Core.hpp>
 #include <SecUtility/Math/OrthogonalPolynomialRecurrence.hpp>
 #include <SecUtility/Meta/TypeTrait.hpp>
-#include <SecUtility/Misc/CachedFunction.hpp>
+#include <SecUtility/Functional/CachedFunction.hpp>
 #include <utility>
 
 

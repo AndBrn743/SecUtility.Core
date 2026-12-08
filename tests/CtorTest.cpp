@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Andy Brown
 
-#include <SecUtility/Misc/Ctor.hpp>
+#include <SecUtility/Functional/Ctor.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include <memory>

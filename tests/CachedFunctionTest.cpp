@@ -2,7 +2,7 @@
 // Created by Claude on 2/9/2026.
 //
 
-#include <SecUtility/Misc/CachedFunction.hpp>
+#include <SecUtility/Functional/CachedFunction.hpp>
 #include <atomic>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_exception.hpp>
