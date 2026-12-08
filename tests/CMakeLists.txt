@@ -139,3 +139,35 @@ add_secutility_test(KeyedArrayTest KeyedArrayTest.cpp)
 add_secutility_test(TextTest TextTest.cpp)
 add_secutility_test(SwapArgsTest SwapArgsTest.cpp)
 target_compile_features(SwapArgsTest PRIVATE cxx_std_20)
+add_secutility_test(PartialApplicationTest PartialApplicationTest.cpp)
+target_compile_features(PartialApplicationTest PRIVATE cxx_std_20)
+
+function(add_partial_application_compile_failure factory case diagnostic)
+    set(target "${factory}_${case}")
+    add_library(${target} STATIC EXCLUDE_FROM_ALL PartialApplicationCompileFail.cpp)
+    target_link_libraries(${target} PRIVATE SecUtility::Core)
+    target_compile_features(${target} PRIVATE cxx_std_20)
+    target_compile_definitions(${target} PRIVATE BIND_FACTORY=${factory} BIND_${case})
+    add_test(NAME ${target}
+            COMMAND "${CMAKE_COMMAND}"
+            "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
+            "-DCONFIG=$<CONFIG>"
+            "-DTARGET=${target}"
+            "-DDIAGNOSTIC=${diagnostic}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/ExpectCompileFailure.cmake")
+    set_tests_properties(${target} PROPERTIES RESOURCE_LOCK partial_application_compile_checks)
+endfunction()
+
+foreach (factory IN ITEMS BindFront BindBack)
+    add_partial_application_compile_failure(${factory} NullFunction "The bind target must not be a null pointer")
+    add_partial_application_compile_failure(${factory} NullMemberFunction "The bind target must not be a null pointer")
+    add_partial_application_compile_failure(${factory} NullMemberObject "The bind target must not be a null pointer")
+    add_partial_application_compile_failure(${factory} Nonconstructible "Each bound argument must be constructible from its input")
+    add_partial_application_compile_failure(${factory} Nonmovable "Each bound argument must be move-constructible")
+endforeach ()
+
+add_secutility_test(CtorTest CtorTest.cpp)
+if (CMAKE_CXX_STANDARD LESS 20 AND "cxx_std_20" IN_LIST CMAKE_CXX_COMPILE_FEATURES)
+    add_secutility_test(CtorCxx20Test CtorTest.cpp TEST_PREFIX "C++20: ")
+    target_compile_features(CtorCxx20Test PRIVATE cxx_std_20)
+endif ()
