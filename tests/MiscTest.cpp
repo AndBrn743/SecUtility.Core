@@ -2,6 +2,9 @@
 // Created by Andy on 7/11/2026.
 //
 
+#include "SecUtility/Raw/Array.hpp"
+
+
 #include <SecUtility/Misc/RefCountedString.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -199,4 +202,13 @@ TEST_CASE("RefCountedString - Type traits")
 	STATIC_CHECK(std::is_nothrow_copy_assignable_v<RefCountedString>);
 	STATIC_CHECK(std::is_nothrow_move_constructible_v<RefCountedString>);
 	STATIC_CHECK(std::is_nothrow_move_assignable_v<RefCountedString>);
+}
+
+TEST_CASE("RawMultiDimensionArray should have correct type")
+{
+	STATIC_CHECK(std::is_same_v<RawMultiDimensionArray<int, 3>, int[3]>);
+	STATIC_CHECK(std::is_same_v<RawMultiDimensionArray<int, 3, 4>, int[3][4]>);
+	STATIC_CHECK(std::is_same_v<RawMultiDimensionArray<int, 3, 4, 5>, int[3][4][5]>);
+	STATIC_CHECK(std::is_same_v<RawMultiDimensionArray<int, 3, 4, 5, 1>, int[3][4][5][1]>);
+	STATIC_CHECK(std::is_same_v<RawMultiDimensionArray<RawMultiDimensionArray<double, 42, 69>, 4, 5, 1>, double[4][5][1][42][69]>);
 }
