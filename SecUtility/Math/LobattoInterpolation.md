@@ -1,10 +1,8 @@
 # Lobatto interpolation
 
-Add `LobattoInterpolation.hpp` in `SecUtility::Math`.
-Provides quadrature-independent interpolation on Chebyshev-Lobatto and
-Legendre-Gauss-Lobatto grids. The Chebyshev primitive was originally validated
-locally in SecGto. Adaptive partitioning and quadrature-family policies are outside
-this interface.
+`<SecUtility/Math/LobattoInterpolation.hpp>` provides quadrature-independent
+interpolation on Chebyshev-Lobatto and Legendre-Gauss-Lobatto grids in the
+`SecUtility::Math` namespace.
 
 ## Interface
 
@@ -48,11 +46,11 @@ InterpolateLegendreLobatto(
     const Eigen::MatrixBase<SampleMatrix>& samples);
 ```
 
-Degree must be positive. The runtime generators return owning vectors; fixed-degree
-accessors share immutable, function-local static vectors per scalar/degree
-specialization. Nodes and barycentric weights are defined together and selected
-internally by interpolation, preventing an arbitrary grid from being paired with
-incompatible closed-form weights. No nodes or weights are stored per table object.
+The degree must be positive. Node and weight generators support both runtime and
+compile-time degrees. The runtime generators return owning vectors. Fixed-degree
+accessors share immutable, function-local static vectors per scalar and degree.
+The interpolation functions take the degree as a template argument and select
+the matching nodes and barycentric weights internally.
 
 Nodes ascend from -1 to 1, with exact endpoints and an exact zero midpoint for even
 degrees. Chebyshev nodes use the cosine formula; their alternating barycentric
@@ -102,9 +100,7 @@ formula extrapolates the polynomial, without a numerical accuracy guarantee.
 The implementation uses unscaled barycentric terms. Finite inputs and a finite
 mathematical result do not guarantee finite intermediate reciprocals, products,
 or sums. Very small distances to nodes or large sample magnitudes can therefore
-cause overflow and produce infinity or NaN. A possible nearest-node rescaling
-is documented beside the accumulation loop in the implementation for future
-hardening; it is not currently applied.
+cause overflow and produce infinity or NaN.
 
 ## Example using a matrix block
 
@@ -131,7 +127,7 @@ For Legendre-Gauss-Lobatto interpolation, fill the rows using
 `InterpolateLegendreLobatto<Degree>(x, samples)`. The matrix and result contracts
 are the same.
 
-## Validation and scope
+## Test coverage
 
 `MathLobattoInterpolationTest` covers exact sample recovery, polynomial
 reproduction through the interpolation degree, endpoints and nearby points,
@@ -143,15 +139,3 @@ Legendre tests additionally cover analytic low-degree nodes and weights,
 derivative residuals using an independently differentiated recurrence, exact
 symmetry, degrees through 64 for generators and 31 for polynomial interpolation,
 and both odd and even degrees.
-
-The user reports the existing Chebyshev tests pass. The Legendre extension and
-shared-loop refactoring have not been compiled or run; numerical validation of
-those changes remains pending. Clangd checked the expanded test translation unit
-with C++17 flags and zero errors, suppressing the known Catch2 `__COUNTER__`
-extension warning and disabling unrelated refactoring checks. No existing
-quadrature API is changed.
-
-The interpolation degree remains a compile-time parameter in this proposal.
-Runtime-degree interpolator ownership/caching can be designed separately. Generic
-piecewise tables, adaptive builders, working precision policy, and quadrature
-adapters are later changes.

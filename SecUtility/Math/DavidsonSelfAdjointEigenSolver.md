@@ -74,10 +74,10 @@ path performs no operator application. Invalid dimensions, non-finite data, and 
 Arbitrary direct mutation or replacement of the reduced matrix is unsupported because it would break consistency
 with cached images and residuals.
 
-For a future TRAH integration, changing augmented-Hessian gradient scaling by `delta` can be represented as a rank-two
-update with factors `[e0, g]` and core `[[0, delta], [delta, 0]]`. The TRAH controller can perform its reduced-space
-scaling search locally, update its captured scaling once, and return this exact delta without repeating expensive
-Hessian-vector products. Porting TRAH itself remains deferred.
+In a trust-region augmented Hessian, changing the gradient scaling by `delta` gives a rank-two update with factors
+`[e0, g]` and core `[[0, delta], [delta, 0]]`, where `e0` is the first coordinate vector and `g` is the gradient
+embedded in the remaining coordinates. A controller can choose the scaling in the reduced space, update the
+operator's scaling, and return the corresponding low-rank update without repeating Hessian-vector products.
 
 ## Initial guesses and statistics
 

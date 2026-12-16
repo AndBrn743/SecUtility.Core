@@ -35,10 +35,10 @@ concatenated and rank-filtered together, so a direction dependent across the
 two sources is inserted only once.
 
 The default is `AdditionalRitzVectors | PreviousRitzVectors`, corresponding to
-paper buffers 0+3 and preserving the v1 behavior. Settings belonging to a
-disabled extension are ignored. `IsPreviousRitzVectorRecyclingDynamicallyEnabled`
-allows buffer 3 to stop recycling after refinement has reached its configured
-threshold; it does not enable buffer 3 when its flag is absent.
+paper buffers 0+3. Settings belonging to a disabled extension are ignored.
+`IsPreviousRitzVectorRecyclingDynamicallyEnabled` allows buffer 3 to stop
+recycling after refinement reaches its configured threshold. The setting applies
+only when the `PreviousRitzVectors` flag is set.
 
 Freezing is independent of extension selection. A frozen converged direction
 remains in the retained space but no longer produces an ordinary correction.
@@ -67,10 +67,8 @@ expensive matrix-vector work, while `OperatorApplicationCount` exposes batching.
 
 ## Configuration guidance
 
-The default buffers 0+3 remain the conservative compatibility choice. A Release
-comparison on the repository's matrix-free 512-dimensional hub-and-band problem
-gave the following single-run results; timings are illustrative rather than a
-portable guarantee:
+A single run of the Release benchmark on the repository's 512-dimensional
+matrix-free hub-and-band problem produced these results.
 
 | Extensions | Iterations | Operator applications | Multiplied vectors | Peak expansion | Time (ms) |
 |---|---:|---:|---:|---:|---:|
@@ -87,9 +85,9 @@ extensions delivered the lowest operator work and elapsed time, but retained
 on this problem. Small problems often converge before richer extensions can
 repay their extra work, and the best choice remains operator- and spectrum-dependent.
 
-The hidden Catch2 comparison case reproduces the measurements for real and
-complex tridiagonal operators and for two hub-and-band sizes. After building the
-test executable in Release mode, run:
+The hidden Catch2 benchmark measures real and complex tridiagonal operators and
+two hub-and-band sizes. To run the benchmark, build the test executable in
+Release mode and invoke it with the benchmark tag.
 
 ```console
 MathIterativeVectorInteractionSelfAdjointEigenSolverTest "[.benchmark]"
