@@ -1,3 +1,4 @@
+
 name: Windows CI
 
 on:
@@ -33,12 +34,14 @@ jobs:
     name: ${{ matrix.compiler }} / ${{ matrix.build_type }} / C++${{ matrix.cxx_standard }}
     runs-on: windows-latest
     timeout-minutes: 30
+
     strategy:
       fail-fast: false
       matrix:
         compiler: [msvc, clang-cl]
         build_type: [Debug, Release]
         cxx_standard: ['17', '20']
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -56,9 +59,10 @@ jobs:
           ccache --set-config=cache_dir="$env:RUNNER_TEMP/ccache"
           ccache --set-config=max_size=500M
           ccache --set-config=compression=true
-          # MSVC bakes absolute paths into /Zi PDBs; without this the hash
-          # changes per-runner and we never hit the cache.
+
+          # MSVC bakes absolute paths into /Zi PDBs.
           ccache --set-config=hash_dir=false
+
           ccache -p
 
       - name: Restore ccache
@@ -71,10 +75,27 @@ jobs:
             windows-ccache-${{ matrix.compiler }}-
             windows-ccache-
 
+      - name: Reset ccache statistics
+        shell: pwsh
+        run: ccache -z
+
       - name: Configure CMake
+        shell: pwsh
         run: |
-          cmake -S . -B build `
-            ${{ matrix.compiler == 'clang-cl' && '-T ClangCL' || '' }} `
+          $compilerArgs = @()
+
+          if ("${{ matrix.compiler }}" -eq "clang-cl") {
+            $clangCl = Join-Path $env:VSINSTALLDIR "VC\Tools\Llvm\x64\bin\clang-cl.exe"
+
+            if (-not (Test-Path $clangCl)) {
+              throw "Could not find Visual Studio clang-cl: $clangCl"
+            }
+
+            $compilerArgs += "-DCMAKE_CXX_COMPILER=$clangCl"
+          }
+
+          cmake -S . -B build -G Ninja `
+            @compilerArgs `
             -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} `
             -DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }} `
             -DCMAKE_CXX_EXTENSIONS=OFF `
@@ -82,7 +103,7 @@ jobs:
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
-        run: cmake --build build --config ${{ matrix.build_type }} --parallel
+        run: cmake --build build --parallel
 
       - name: ccache statistics
         shell: pwsh
@@ -90,4 +111,4 @@ jobs:
 
       - name: Run tests
         working-directory: build/tests
-        run: ctest -C ${{ matrix.build_type }} --output-on-failure
+        run: ctest --output-on-failure
