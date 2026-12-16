@@ -33,7 +33,7 @@ jobs:
       - name: Configure ccache
         run: |
           ccache --set-config=cache_dir="${{ runner.temp }}/ccache"
-          ccache --set-config=max_size=500M
+          ccache --set-config=max_size=2G
           ccache --set-config=compression=true
           ccache -p
 
