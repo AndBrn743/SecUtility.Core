@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Andy Brown
 
 #include <SecUtility/Math/LobattoInterpolation.hpp>
+#include <algorithm>
 #include <array>
 #include <catch2/catch_template_test_macros.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -258,6 +259,11 @@ TEMPLATE_TEST_CASE_SIG("Legendre-Lobatto generators preserve extrema and barycen
 	const auto weights = LegendreLobattoBarycentricWeights<Scalar>(Degree);
 	const auto& fixedNodes = LegendreLobattoNodes<Scalar, Degree>();
 	const auto& fixedWeights = LegendreLobattoBarycentricWeights<Scalar, Degree>();
+	// Dynamic and fixed-size instantiations can round differently under optimization.
+	// Allow a few epsilons for node iteration and degree-scaled relative error for
+	// weights evaluated through the degree-step Legendre recurrence.
+	const Scalar nodeTolerance = Scalar{8} * std::numeric_limits<Scalar>::epsilon();
+	const Scalar weightTolerance = Scalar{8} * Degree * std::numeric_limits<Scalar>::epsilon();
 	STATIC_REQUIRE(std::is_const_v<std::remove_reference_t<decltype(fixedNodes)>>);
 	STATIC_REQUIRE(std::is_const_v<std::remove_reference_t<decltype(fixedWeights)>>);
 	CHECK(&fixedNodes == &LegendreLobattoNodes<Scalar, Degree>());
@@ -273,8 +279,9 @@ TEMPLATE_TEST_CASE_SIG("Legendre-Lobatto generators preserve extrema and barycen
 	for (int i = 0; i <= Degree; ++i)
 	{
 		CAPTURE(i);
-		CHECK(nodes[i] == fixedNodes[i]);
-		CHECK(weights[i] == fixedWeights[i]);
+		CHECK(std::abs(nodes[i] - fixedNodes[i]) <= nodeTolerance);
+		CHECK(std::abs(weights[i] - fixedWeights[i]) <=
+		      weightTolerance * std::max(Scalar{1}, std::abs(fixedWeights[i])));
 		CHECK(nodes[i] == -nodes[Degree - i]);
 		CHECK(std::isfinite(weights[i]));
 		if (i > 0)
