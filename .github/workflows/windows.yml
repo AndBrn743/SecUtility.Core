@@ -91,6 +91,7 @@ jobs:
               throw "Could not find Visual Studio clang-cl: $clangCl"
             }
 
+            $compilerArgs += "-DCMAKE_C_COMPILER=$clangCl"
             $compilerArgs += "-DCMAKE_CXX_COMPILER=$clangCl"
           }
 
@@ -100,6 +101,7 @@ jobs:
             -DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }} `
             -DCMAKE_CXX_EXTENSIONS=OFF `
             -DCMAKE_CXX_FLAGS="/EHsc /bigobj" `
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache `
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
