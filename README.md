@@ -5,95 +5,85 @@
 [![CI](https://github.com/AndBrn743/SecUtility.Core/actions/workflows/macos.yml/badge.svg?branch=master)](https://github.com/AndBrn743/SecUtility.Core/actions)
 [![codecov](https://codecov.io/gh/AndBrn743/SecUtility.Core/branch/master/graph/badge.svg)](https://codecov.io/gh/AndBrn743/SecUtility.Core)
 
-A header-only C++ utility library. The `Core` slice collects general-purpose
-numerical, metaprogramming, threading, and IO primitives that are reused across
-larger projects, packaged as a CMake `INTERFACE` target for easy consumption.
+SecUtility.Core provides C++ utilities for numerical computing, generic
+programming, threading, and file access. It is header-only by default, with an
+optional compiled build. The baseline is C++17, with some utilities require C++20.
 
-- **License:** MIT
-- **Language:** C++17 minimum. A small number of features require C++20 or later.
-- **Form factor:** Header-only; shipped as a CMake `INTERFACE` library
-- **Namespace:** `SecUtility::`
-- **CMake target:** `SecUtility::Core`
+## Quick start
 
-> **Stability notice:** SecUtility.Core makes no API or ABI stability
-> guarantees. All `Sec*` projects by the same author live at head -- there
-> are no versioned releases, and the `master` branch may break consumers at
-> any time. When consuming via FetchContent, pin to a specific commit and be
-> prepared to update your own code when you bump.
-
-## Modules
-
-Top-level subdirectories under `SecUtility/`:
-
-| Module       | Contents                                                                                                                                 |
-|--------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| `Algorithm`  | Numerical algorithms (e.g. spectator reduction).                                                                                         |
-| `Collection` | Containers and iteration helpers (`Array`, `KeyedArray`, `MultidimensionalArray`, `RoundRobinOrdering`, `TypeTuple`, ...)                |
-| `Diagnostic` | Error handling, timing, and type introspection (`Exception`, `Stopwatch`, `TypeName`, `Unreachable`)                                     |
-| `IO`         | Streaming and serialisation abstractions (to be export)                                                                                  |
-| `Macro`      | Small helper macros (`ConstevalIf`, `ForceInline`, `Stringify`)                                                                          |
-| `Math`       | Numerical primitives -- quadrature, special functions, continued fractions, structured matrices, compensated summation, etc.             |
-| `Meta`       | Compile-time utilities (`IntegerSequence`, `NttpArray`, `ParameterPackUtility`, `OverloadSet`, `StaticForeach`, `TypeTrait`, `Identity`) |
-| `Misc`       | Miscellaneous utilities (`Bitflag`, `CachedFunction`, `Checksum`, `Enum`, `NullMutex`, `Prefetch`, `Random`)                             |
-| `Raw`        | Low-level wrappers around built-in primitives (`Array`, `Float`, `Int`, `Ptr`, `LRef`, `RRef`)                                           |
-| `Text`       | String utilities (`CaseConversion`, `Comparison`, `Conversion`, `Split`, `Symbol`)                                                       |
-| `Threading`  | `ThreadPool`                                                                                                                             |
-
-## Dependencies
-
-SecUtility.Core links the following external libraries as `INTERFACE`
-dependencies. When the project is built standalone, each is fetched
-automatically via CMake's `FetchContent` and (where needed) patched from
-`patches/`:
-
-| Dependency                                          | Version | Notes                                                                            |
-|-----------------------------------------------------|---------|----------------------------------------------------------------------------------|
-| [Eigen](https://gitlab.com/libeigen/eigen)          | 5.0.0   | Linear algebra. Fetched only if `Eigen3::Eigen` is not already defined upstream. |
-| [range-v3](https://github.com/ericniebler/range-v3) | 0.12.0  | Ranges library. Auto-patched via `patches/range-v3/`.                            |
-| [gcem](https://github.com/kthohr/gcem)              | 1.18.0  | `constexpr` math. Auto-patched via `patches/gcem/`.                              |
-| [Catch2](https://github.com/catchorg/Catch2)        | 3.15.1  | Tests only. See [Building the tests](#building-the-tests).                       |
-
-If your top-level project already defines `Eigen3::Eigen`, `range-v3::range-v3`,
-or `gcem::gcem` before pulling in SecUtility.Core, those existing targets are
-reused as-is and no patch is applied, you take responsibility for the version.
-
-## Consuming the library
-
-### Option A: FetchContent (recommended)
+Add SecUtility.Core with CMake's `FetchContent` and link to `SecUtility::Core`.
 
 ```cmake
 include(FetchContent)
 FetchContent_Declare(
     secutility_core
     GIT_REPOSITORY https://github.com/AndBrn743/SecUtility.Core.git
-    GIT_TAG master  # or pin to a specific commit for reproducible builds
+    GIT_TAG master
 )
 FetchContent_MakeAvailable(secutility_core)
 
 target_link_libraries(my_target PRIVATE SecUtility::Core)
 ```
 
-This transitively fetches Eigen, range-v3, and gcem unless you have already
-defined those targets upstream. The test suite is not built by default when
-SecUtility.Core is consumed as a subproject, see below to opt in.
+Pin `GIT_TAG` to a commit for reproducible builds. The project follows `master`
+without versioned releases or API and ABI stability guarantees.
 
-### Option B: Install
+## Modules
+
+| Module | Purpose |
+| --- | --- |
+| `Algorithm` | Numerical algorithms and reductions. |
+| `Collection` | Containers, sequences, and iteration helpers. |
+| `Diagnostic` | Error handling, timing, and type introspection. |
+| `Functional` | Callable adapters, partial application, and caching. |
+| `Hoppy` | Eigen extensions. |
+| `IO` | Partially exported file utilities, including `RandomAccessFile`. |
+| `Macro` | Macros for compiler hints and conditional compilation. |
+| `Math` | Quadrature, interpolation, special functions, and eigensolvers. |
+| `Meta` | Compile-time type and value utilities. |
+| `Misc` | General-purpose helpers for enums, bit flags, and checksums. |
+| `Raw` | Low-level types and wrappers. |
+| `Text` | String comparison, conversion, parsing, and splitting. |
+| `Threading` | Thread pools and synchronization utilities. |
+
+Most APIs use the `SecUtility` namespace. The Eigen extensions use `Hoppy`.
+
+## Build modes
+
+The default `SECUTILITY_CORE_HEADER_ONLY=ON` provides a CMake `INTERFACE` target.
+Set `SECUTILITY_CORE_HEADER_ONLY=OFF` to compile the `RandomAccessFile`
+implementation into the library. In compiled mode, `BUILD_SHARED_LIBS=ON` selects
+a shared library. With `FetchContent`, set these options before calling
+`FetchContent_MakeAvailable`.
+
+## Dependencies
+
+| Dependency | Default fetched version | Purpose |
+| --- | --- | --- |
+| [Eigen](https://gitlab.com/libeigen/eigen) | 5.0.0 | Linear algebra |
+| [range-v3](https://github.com/ericniebler/range-v3) | 0.12.0 | Ranges |
+| [gcem](https://github.com/kthohr/gcem) | 1.18.0 | `constexpr` math |
+
+CMake reuses dependency targets supplied by the parent project and can discover
+installed Eigen 5 and gcem packages. It fetches the remaining dependencies and
+applies the repository's [range-v3](patches/range-v3) and [gcem](patches/gcem)
+patches to their fetched sources. If you supply your own range-v3 target, apply
+the recommended patches to that copy.
+
+## Installation
 
 ```bash
-cmake -S . -B build
-cmake --build build      # nothing to compile (INTERFACE library)
-sudo cmake --install build
+cmake -S . -B build-install -DSECUTILITY_CORE_ENABLE_TEST=OFF
+cmake --build build-install
+cmake --install build-install --prefix /path/to/prefix
 ```
 
-This installs the headers under `${CMAKE_INSTALL_INCLUDEDIR}/SecUtility/` and
-an exported CMake targets file under `share/SecUtility.Core/cmake/`.
-
-> Note: a complete `find_package(SecUtility)` config-file story is not yet
-> wired up. The exported targets file (`SecUtilityCoreTargets.cmake`) is
-> installed, but consumers currently need to `include()` it directly (or add
-> the installation directory to `CMAKE_PREFIX_PATH` and `find_package` the
-> individual upstream dependencies Eigen, range-v3, gcem themselves). For the
-> smoothest experience, prefer FetchContent.
+The install includes the headers, a library artifact in compiled mode, and the
+`SecUtilityCoreTargets.cmake` export under
+`${CMAKE_INSTALL_DATADIR}/SecUtility.Core/cmake/`. To consume it, make the
+`Eigen3::Eigen`, `range-v3::range-v3`, and `gcem::gcem` targets available in your
+project, include the installed targets file directly, and link to
+`SecUtility::SecUtility.Core`.
 
 ## Building the tests
 
@@ -102,22 +92,24 @@ to **ON** when SecUtility.Core is the top-level project and **OFF** when
 consumed via `add_subdirectory` or `FetchContent`.
 
 ```bash
-cmake -S . -B build -DSECUTILITY_CORE_ENABLE_TEST=ON
+cmake -S . -B build -DSECUTILITY_CORE_ENABLE_TEST=ON -DCMAKE_CXX_STANDARD=20
 cmake --build build
-ctest --test-dir build/tests --output-on-failure
+ctest --test-dir build --output-on-failure
 ```
 
-The test suite is written with Catch2 and is fetched via `FetchContent` by
-default. To use a system-installed Catch2 instead:
+Some test targets require C++20 even when the project is configured for C++17.
+With a multi-config generator, select the same configuration when building and
+testing, for example `cmake --build build --config Debug` and
+`ctest --test-dir build -C Debug --output-on-failure`.
 
-```bash
-cmake -S . -B build -DSECUTILITY_CORE_ENABLE_TEST=ON -DUSE_SYSTEM_CATCH2=ON
-```
+Tests fetch Catch2 3.15.1 by default. Set `USE_SYSTEM_CATCH2=ON` to look for a
+compatible installed package first.
 
 ## Tested platforms
 
-CI builds and runs the test suite on the following configurations (all with
-`CMAKE_CXX_STANDARD=17`, `CMAKE_CXX_EXTENSIONS=OFF`):
+CI runs Debug and Release builds configured for C++17 and C++20. Linux also runs
+AddressSanitizer and UndefinedBehaviorSanitizer together, plus a separate
+ThreadSanitizer job.
 
 | OS      | Compiler       |
 |---------|----------------|
@@ -132,4 +124,5 @@ developer on a best-effort basis, so response times may vary.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+SecUtility.Core is primarily MIT-licensed. The Hoppy components, being Eigen extensions, are licensed under MPL-2.0.
+See the [MIT license](LICENSE) and the license identifiers in individual files.
